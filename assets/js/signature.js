@@ -1,86 +1,76 @@
 /**
- * Kanri - Signature Animation Engine
- * Inspired by the Signature React component using La Storia Bold glyph paths.
- * Renders and animates @Omkarnub's calligraphic signature with SVG path stroke reveal.
+ * Kanri Signature Animation
+ * Lazy loads and animates the creator signature when visible in the footer.
  */
 
 (function () {
   'use strict';
 
   function initSignature() {
-    const signatureSvgs = document.querySelectorAll('.signature-svg');
-    if (!signatureSvgs.length) return;
+    const cards = document.querySelectorAll('.creator-signature-card');
+    if (!cards.length) return;
 
-    signatureSvgs.forEach((svg) => {
-      // Calculate total length for each path if browser needs explicit stroke-dasharray
-      const strokePaths = svg.querySelectorAll('.sig-stroke-path');
-      const maskPaths = svg.querySelectorAll('.sig-mask-path');
+    cards.forEach((card) => {
+      const link = card.querySelector('.signature-link');
+      if (!link) return;
 
-      function setupPaths() {
-        strokePaths.forEach((path, i) => {
-          try {
-            const len = path.getTotalLength();
-            if (len > 0) {
-              path.style.setProperty('--path-len', len);
-            }
-          } catch (e) {
-            // pathLength attribute acts as fallback
-          }
-        });
+      let loaded = false;
 
-        maskPaths.forEach((path, i) => {
-          try {
-            const len = path.getTotalLength();
-            if (len > 0) {
-              path.style.setProperty('--path-len', len);
-            }
-          } catch (e) {
-            // pathLength attribute acts as fallback
-          }
-        });
+      function loadAndAnimate() {
+        if (loaded) return;
+        loaded = true;
+
+        fetch('assets/signature-omkarnub.svg')
+          .then((res) => {
+            if (!res.ok) throw new Error('Network error');
+            return res.text();
+          })
+          .then((svgText) => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(svgText, 'image/svg+xml');
+            const svg = doc.querySelector('svg');
+            if (!svg) return;
+
+            svg.classList.add('signature-svg');
+            link.innerHTML = '';
+            link.appendChild(svg);
+
+            // Trigger animation
+            void svg.offsetWidth;
+            svg.classList.add('animate');
+          })
+          .catch(() => {
+            // Keep fallback <img> in place if fetch fails
+          });
       }
 
-      setupPaths();
-
-      // Trigger animation function
-      function triggerAnimation() {
-        svg.classList.remove('animate');
-        // Force reflow
-        void svg.offsetWidth;
-        svg.classList.add('animate');
-      }
-
-      // Replay functionality on click
-      const wrapper = svg.closest('.creator-signature-card') || svg.parentElement;
-      if (wrapper) {
-        wrapper.addEventListener('click', (e) => {
-          // If click was not directly following an active click
-          triggerAnimation();
-        });
-      }
-
-      // IntersectionObserver to animate when scrolled into view
       if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(
           (entries) => {
             entries.forEach((entry) => {
               if (entry.isIntersecting) {
-                triggerAnimation();
+                loadAndAnimate();
                 observer.unobserve(entry.target);
               }
             });
           },
-          {
-            threshold: 0.2,
-            rootMargin: '0px 0px -40px 0px',
-          }
+          { threshold: 0.1, rootMargin: '100px' }
         );
-
-        observer.observe(svg);
+        observer.observe(card);
       } else {
-        // Fallback for browsers without IntersectionObserver
-        setTimeout(triggerAnimation, 500);
+        setTimeout(loadAndAnimate, 1000);
       }
+
+      card.addEventListener('click', () => {
+        const svg = link.querySelector('svg');
+        if (svg) {
+          svg.classList.remove('animate');
+          void svg.offsetWidth;
+          svg.classList.add('animate');
+        } else {
+          loadAndAnimate();
+        }
+      });
     });
   }
 
@@ -89,14 +79,4 @@
   } else {
     initSignature();
   }
-
-  // Global helper to replay signature
-  window.replaySignature = function () {
-    const signatureSvgs = document.querySelectorAll('.signature-svg');
-    signatureSvgs.forEach((svg) => {
-      svg.classList.remove('animate');
-      void svg.offsetWidth;
-      svg.classList.add('animate');
-    });
-  };
 })();

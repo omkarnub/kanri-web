@@ -507,15 +507,11 @@ void main(){
     container.innerHTML = "";
     container.appendChild(canvas);
 
-    // Preload actual widget preview images (from embedded base64 data URIs or asset path)
+    // Preload actual widget preview images from WebP asset path
     const widgetImages = {};
     cards.forEach((card) => {
       const img = new Image();
-      img.crossOrigin = "anonymous";
-      const dataUri = (typeof window !== "undefined" && window.KANRI_WIDGET_DATA_URIS && window.KANRI_WIDGET_DATA_URIS[card.id])
-        ? window.KANRI_WIDGET_DATA_URIS[card.id]
-        : card.image;
-      img.src = dataUri;
+      img.src = card.image;
       widgetImages[card.id] = img;
     });
 
