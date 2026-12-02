@@ -85,7 +85,6 @@
 
 html {
   font-size: 16px;
-  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -448,5 +447,28 @@ html.theme-transitioning *::after {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+
+/* ---- Smooth-scroll / performance layer ---- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+html { overscroll-behavior-y: none; }
+
+/* GPU-promote the elements that animate on scroll */
+.main-card, .mockup-scroll-wrapper, .hero-text-wrapper, .bg-grid-theme, .phone-widget, .floating-badge {
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Backdrop blur is the #1 mobile scroll-jank source: drop it on touch / small screens */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  .site-header, .top-header, .hero-floating-badge, .phone-float-badge, .incoming-sms-toast,
+  .tx-detected-card, .floating-badge, .split-friend-card, .pay-badge {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 }

@@ -280,10 +280,10 @@
           e.preventDefault();
           if (isOpen) {
             closeDrawer(() => {
-              targetEl.scrollIntoView({ behavior: 'smooth' });
+              (window.kanriScrollTo ? window.kanriScrollTo(targetEl) : targetEl.scrollIntoView({ behavior: 'smooth' }));
             });
           } else {
-            targetEl.scrollIntoView({ behavior: 'smooth' });
+            (window.kanriScrollTo ? window.kanriScrollTo(targetEl) : targetEl.scrollIntoView({ behavior: 'smooth' }));
           }
         }
       });

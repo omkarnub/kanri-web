@@ -91,7 +91,7 @@
           start: 'top top',
           end: isMobile ? '+=750' : '+=1250',
           pin: true,
-          scrub: isMobile ? 0.3 : 1,
+          scrub: isMobile ? true : 0.4,
           anticipatePin: 1,
           onEnter: () => triggerLiveSimulation(),
           onUpdate: (self) => {
